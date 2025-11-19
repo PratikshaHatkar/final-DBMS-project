@@ -5,128 +5,423 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>User Dashboard</title>
   <style>
+    :root {
+      --primary: #007bff;
+      --primary-dark: #0056b3;
+      --secondary: #6c757d;
+      --success: #28a745;
+      --danger: #ff5252;
+      --light: #f8f9fa;
+      --dark: #343a40;
+      --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+      --transition: all 0.3s ease;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
     body {
-      font-family: Arial, sans-serif;
-      background-color: #eef2f3;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #eef2f3 0%, #d9e4f5 100%);
       margin: 0;
       padding: 0;
+      min-height: 100vh;
+      color: var(--dark);
     }
 
     header {
-      background-color: #007bff;
+      background: linear-gradient(to right, var(--primary), var(--primary-dark));
       color: white;
-      padding: 15px;
-      text-align: center;
-      /* display:flex; */
+      padding: 15px 30px;
       display: flex;
       justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      box-shadow: var(--shadow);
+      animation: slideDown 0.5s ease;
+    }
+
+    .logo-container {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .logo {
+      width: 50px;
+      height: 50px;
+      background: white;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+      overflow: hidden;
+    }
+
+    .logo svg {
+      width: 30px;
+      height: 30px;
+    }
+
+    .logo-text {
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
     }
 
     .container {
       width: 90%;
-      margin: 20px auto;
+      max-width: 1200px;
+      margin: 30px auto;
       background-color: white;
-      border-radius: 10px;
-      padding: 20px;
-      box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+      border-radius: 15px;
+      padding: 30px;
+      box-shadow: var(--shadow);
+      animation: fadeIn 0.8s ease;
+      text-align: center;
     }
 
     .search-section {
       text-align: center;
-      margin-bottom: 30px;
+      margin-bottom: 40px;
+      padding: 20px;
+      background: var(--light);
+      border-radius: 10px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    }
+
+    .search-section h2 {
+      margin-top: 0;
+      color: var(--primary);
+    }
+
+    .search-box {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      margin-top: 15px;
+      flex-wrap: wrap;
+    }
+
+    .search-box input {
+      padding: 12px 15px;
+      border: 2px solid #e0e0e0;
+      border-radius: 8px;
+      font-size: 16px;
+      transition: var(--transition);
+      width: 280px;
+      max-width: 100%;
+    }
+
+    .search-box input:focus {
+      border-color: var(--primary);
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.25);
+       
+    }
+
+    .btn {
+      background-color: var(--primary);
+      color: white;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: var(--transition);
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    .btn:hover {
+      background-color: var(--primary-dark);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+    }
+
+    .btn:active {
+      transform: translateY(0);
     }
 
     .logout-btn {
-        background: #ff5252;
-        border: none;
-        color: white;
-        padding: 0.6rem 1.2rem;
-        border-radius: 6px;
-        cursor: pointer;
-        font-weight: 600;
-        transition: 0.3s;
-      }
+      background: var(--danger);
+      border: none;
+      color: white;
+      padding: 10px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: var(--transition);
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
 
-    .search-section input {
-      width: 250px;
-      padding: 8px;
-      margin-right: 10px;
+    .logout-btn:hover {
+      background: #e04545;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+    }
+
+    .admin-info {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .admin-info span {
+      font-weight: 500;
     }
 
     .admin-list {
       display: flex;
       flex-wrap: wrap;
-      gap: 20px;
+      gap: 25px;
       justify-content: center;
-    }
-
-    .card {
-      width: 280px;
-      background: #f8f9fa;
-      padding: 15px;
-      border-radius: 10px;
-      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
-      text-align: center;
-      transition: transform 0.2s ease;
-    }
-
-    .card:hover {
-      transform: scale(1.05);
-    }
-
-    .btn {
-      background-color: #007bff;
-      color: white;
-      border: none;
-      padding: 8px 12px;
-      border-radius: 5px;
-      cursor: pointer;
-    }
-
-    .btn:hover {
-      background-color: #0056b3;
-    }
-
-    h2 {
-      color: #333;
-    }
-
-    /* Medicine Table Styles */
-    table {
-      width: 100%;
-      border-collapse: collapse;
       margin-top: 20px;
     }
 
+    .card {
+      width: 300px;
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      text-align: center;
+      transition: var(--transition);
+      border-top: 4px solid var(--primary);
+      animation: fadeInUp 0.5s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+    }
+
+    .card h3 {
+      color: var(--primary);
+      margin-top: 0;
+      margin-bottom: 10px;
+    }
+
+    .card p {
+      margin: 8px 0;
+      text-align: left;
+    }
+
+    .card strong {
+      color: var(--dark);
+    }
+
+    h2 {
+      color: var(--dark);
+      margin-bottom: 20px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid var(--light);
+    }
+
+    /* Medicine Table Styles */
+    .table-container {
+      overflow-x: auto;
+      margin-top: 20px;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 0;
+    }
+
     th, td {
-      border: 1px solid #ccc;
-      padding: 10px;
+      border: 1px solid #e0e0e0;
+      padding: 12px 15px;
       text-align: center;
     }
 
     th {
-      background-color: #007bff;
+      background: linear-gradient(to bottom, var(--primary), var(--primary-dark));
       color: white;
+      font-weight: 600;
+      position: sticky;
+      top: 0;
     }
 
-    td img {
-      width: 70px;
-      height: 70px;
-      object-fit: contain;
-      border-radius: 5px;
+    tr {
+      transition: var(--transition);
+    }
+
+    tr:nth-child(even) {
+      background-color: #f8f9fa;
+    }
+
+    tr:hover {
+      background-color: #e9f7fe;
     }
 
     .no-data {
       text-align: center;
-      color: #888;
+      color: var(--secondary);
       font-style: italic;
       margin-top: 20px;
+      padding: 20px;
+    }
+
+    .loading {
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+      border: 3px solid rgba(0, 123, 255, 0.3);
+      border-radius: 50%;
+      border-top-color: var(--primary);
+      animation: spin 1s ease-in-out infinite;
+      margin-right: 10px;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes slideDown {
+      from {
+        transform: translateY(-100%);
+      }
+      to {
+        transform: translateY(0);
+      }
+    }
+
+    .pulse {
+      animation: pulse 1.5s infinite;
+    }
+
+    @keyframes pulse {
+      0% {
+        box-shadow: 0 0 0 0 rgba(0, 123, 255, 0.4);
+      }
+      70% {
+        box-shadow: 0 0 0 10px rgba(0, 123, 255, 0);
+      }
+      100% {
+        box-shadow: 0 0 0 0 rgba(0, 123, 255, 0);
+      }
+    }
+
+    .highlight {
+      background-color: #fff3cd !important;
+      transition: background-color 0.5s ease;
+    }
+
+    .medicine-search-section {
+      margin: 30px 0;
+      padding: 20px;
+      background: var(--light);
+      border-radius: 10px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+      
+    }
+
+    .medicine-search-section h2 {
+      margin-top: 0;
+      color: var(--primary);
+      border-bottom: none;
+    }
+
+    .medicine-search-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      justify-content: center;
+    }
+
+    .medicine-search-box input {
+      padding: 12px 15px;
+      border: 2px solid #e0e0e0;
+      border-radius: 8px;
+      font-size: 16px;
+      transition: var(--transition);
+      width: 300px;
+      max-width: 100%;
+    }
+
+    .medicine-search-box input:focus {
+      border-color: var(--primary);
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.25);
+    }
+
+    /* Responsive styles */
+    @media (max-width: 768px) {
+      header {
+        flex-direction: column;
+        gap: 15px;
+        text-align: center;
+      }
+
+      .logo-container {
+        justify-content: center;
+      }
+
+      .admin-info {
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .search-box, .medicine-search-box {
+        flex-direction: column;
+        width: 100%;
+      }
+
+      .search-box input, .medicine-search-box input {
+        width: 100%;
+      }
+
+      .card {
+        width: 100%;
+        max-width: 350px;
+      }
+
+      .table-container {
+        font-size: 14px;
+      }
+
+      th, td {
+        padding: 8px 10px;
+      }
     }
   </style>
 </head>
 <body>
   <header>
-    <h1>User Dashboard</h1>
+    <div class="logo-container">
+      <div class="logo">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M19.5 7.5L12 15L4.5 7.5" stroke="#007bff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M19.5 12.5L12 20L4.5 12.5" stroke="#007bff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="12" cy="12" r="9" stroke="#007bff" stroke-width="2"/>
+        </svg>
+      </div>
+      <div class="logo-text">AyurTech</div>
+    </div>
     <div class="admin-info">
       <span>Welcome, User</span>
       <button class="logout-btn" onclick="logout()">Logout</button>
@@ -136,29 +431,26 @@
   <div class="container">
     <div class="search-section">
       <h2>Search Admins by City</h2>
-      <input type="text" id="cityInput" placeholder="Enter your city..." />
-      <button class="btn" onclick="fetchAdmins()">Search</button>
+      <div class="search-box">
+        <input type="text" id="cityInput" placeholder="Enter your city..." />
+        <button class="btn" onclick="fetchAdmins()">
+          <span class="btn-text">Search</span>
+        </button>
+      </div>
     </div>
 
     <h2>Available Admins</h2>
     <div id="adminList" class="admin-list"></div>
 
-   
- <!-- new code added -->
-    <div id="medicineSearchBox" style="margin:10px 0;">
-      <h1>Search Medicines</h1>
-      <input type="text" id="medicineSearchInput" placeholder="Search medicine..." 
-      oninput="filterMedicines()"
-      style="padding:8px; width:250px;">
-
+    <div class="medicine-search-section">
+      <h2>Search Medicines</h2>
+      <div class="medicine-search-box">
+        <input type="text" id="medicineSearchInput" placeholder="Search medicine..." 
+        oninput="filterMedicines()">
+      </div>
     </div>
 
-    
-
     <h2>Medicines from Selected Admin</h2>
-
-  
-    
     <div id="medicineList"></div>
   </div>
 
@@ -170,11 +462,20 @@
       const city = document.getElementById("cityInput").value.trim();
       const adminListDiv = document.getElementById("adminList");
       const medicineListDiv = document.getElementById("medicineList");
+      const btn = document.querySelector('.search-section .btn');
+      const btnText = btn.querySelector('.btn-text');
+      
+      // Show loading state
+      btnText.textContent = 'Searching...';
+      btn.disabled = true;
+      
       adminListDiv.innerHTML = "";
       medicineListDiv.innerHTML = "";
 
       if (!city) {
         alert("Please enter a city!");
+        btnText.textContent = 'Search';
+        btn.disabled = false;
         return;
       }
 
@@ -187,9 +488,10 @@
           return;
         }
 
-        admins.forEach((admin) => {
+        admins.forEach((admin, index) => {
           const card = document.createElement("div");
           card.className = "card";
+          card.style.animationDelay = `${index * 0.1}s`;
           card.innerHTML = `
             <h3>${admin.name}</h3>
             <p><strong>Email:</strong> ${admin.email}</p>
@@ -202,65 +504,65 @@
       } catch (err) {
         console.error("Error fetching admins:", err);
         adminListDiv.innerHTML = "<p class='no-data'>Error loading admins.</p>";
+      } finally {
+        btnText.textContent = 'Search';
+        btn.disabled = false;
       }
     }
 
     function logout() {
+      // Add animation before redirecting
+      document.body.style.opacity = '0';
+      document.body.style.transition = 'opacity 0.5s ease';
+      
+      setTimeout(() => {
         alert("You have been logged out!");
         window.location.href = "login.html";
-      }
-  
-
-
-      //filter medicines new code ******
-      // 🔍 Filter medicines inside the table
-      function filterMedicines() {
-  const input = document.getElementById("medicineSearchInput").value.toLowerCase();
-  const table = document.querySelector("#medicineList table");
-  if (!table) return;
-
-  const tbody = table.querySelector("tbody");
-  const rows = Array.from(tbody.querySelectorAll("tr"));
-
-  let firstMatch = null;
-
-  rows.forEach(row => {
-    const text = row.innerText.toLowerCase();
-
-    if (text.includes(input)) {
-      row.style.display = "";
-      if (!firstMatch) firstMatch = row;
-    } else {
-      row.style.display = "none";
+      }, 500);
     }
-  });
 
-  // If no match, stop here
-  if (!firstMatch) return;
+    // 🔍 Filter medicines inside the table
+    function filterMedicines() {
+      const input = document.getElementById("medicineSearchInput").value.toLowerCase();
+      const table = document.querySelector("#medicineList table");
+      if (!table) return;
 
-  // 🔥 Move the first matched row to TOP of table
-  tbody.prepend(firstMatch);
+      const tbody = table.querySelector("tbody");
+      const rows = Array.from(tbody.querySelectorAll("tr"));
 
-  // 🔥 Auto-scroll to the matched row
-  firstMatch.scrollIntoView({ behavior: "smooth", block: "center" });
+      let firstMatch = null;
 
-  // 🔥 Highlight the row
-  firstMatch.style.background = "#fff3cd"; 
-  setTimeout(() => {
-    firstMatch.style.background = "";
-  }, 2000);
-}
+      rows.forEach(row => {
+        const text = row.innerText.toLowerCase();
 
+        if (text.includes(input)) {
+          row.style.display = "";
+          if (!firstMatch) firstMatch = row;
+        } else {
+          row.style.display = "none";
+        }
+      });
 
+      // If no match, stop here
+      if (!firstMatch) return;
 
+      // 🔥 Move the first matched row to TOP of table
+      tbody.prepend(firstMatch);
 
+      // 🔥 Auto-scroll to the matched row
+      firstMatch.scrollIntoView({ behavior: "smooth", block: "center" });
 
+      // 🔥 Highlight the row with animation
+      firstMatch.classList.add("highlight");
+      setTimeout(() => {
+        firstMatch.classList.remove("highlight");
+      }, 2000);
+    }
 
-//old code 
     // ✅ Fetch Medicines for Selected Admin (Table Format)
     async function fetchMedicines(adminId) {
       const medicineListDiv = document.getElementById("medicineList");
-      medicineListDiv.innerHTML = "<p>Loading medicines...</p>";
+      medicineListDiv.innerHTML = "<p class='no-data'><span class='loading'></span>Loading medicines...</p>";
 
       try {
         const res = await fetch(`${API_BASE}/medicines/admin/${adminId}`);
@@ -272,24 +574,25 @@
         }
 
         let tableHTML = `
-          <table>
-            <thead>
-              <tr>
-                <th>Image</th>
-                <th>Medicine Name</th>
-                <th>Usage</th>
-                <th>Composition</th>
-                <th>Company</th>
-                <th>Stock</th>
-              </tr>
-            </thead>
-            <tbody>
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>Symptom</th>
+                  <th>Medicine Name</th>
+                  <th>Usage</th>
+                  <th>Composition</th>
+                  <th>Company</th>
+                  <th>Stock</th>
+                </tr>
+              </thead>
+              <tbody>
         `;
 
-        medicines.forEach((med) => {
+        medicines.forEach((med, index) => {
           tableHTML += `
-            <tr>
-              <td><img src="${med.image_path || 'https://via.placeholder.com/70'}" alt="${med.medicine_name}" /></td>
+            <tr style="animation-delay: ${index * 0.05}s">
+              <td>${med.symptoms}</td>
               <td>${med.medicine_name}</td>
               <td>${med.use_info}</td>
               <td>${med.composition || "N/A"}</td>
@@ -299,21 +602,37 @@
           `;
         });
 
-        tableHTML += "</tbody></table>";
+        tableHTML += "</tbody></table></div>";
         medicineListDiv.innerHTML = tableHTML;
+        
+        // Add animation to table rows
+        const rows = medicineListDiv.querySelectorAll('tbody tr');
+        rows.forEach(row => {
+          row.style.animation = 'fadeInUp 0.5s ease forwards';
+          row.style.opacity = '0';
+        });
       } catch (err) {
         console.error("Error fetching medicines:", err);
         medicineListDiv.innerHTML = "<p class='no-data'>Failed to load medicines.</p>";
       }
     }
+
+    // Add enter key support for search
+    document.getElementById('cityInput').addEventListener('keypress', function(e) {
+      if (e.key === 'Enter') {
+        fetchAdmins();
+      }
+    });
+
+    // Add enter key support for medicine search
+    document.getElementById('medicineSearchInput').addEventListener('keypress', function(e) {
+      if (e.key === 'Enter') {
+        filterMedicines();
+      }
+    });
   </script>
 </body>
 </html>
-
-
-
-
-
 
 
 

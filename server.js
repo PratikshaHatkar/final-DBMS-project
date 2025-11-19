@@ -25,12 +25,12 @@ const db = mysql.createConnection({
   host: "localhost",
   user: "root",
   password: "Pratiksha@123",
-  database: "mini",
+  database:"mini",
 });
 
 db.connect((err) => {
   if (err) throw err;
-  console.log("✅ MySQL Connected!");
+  console.log("MySQL Connected!");
 });
 
 
@@ -45,7 +45,7 @@ app.post("/api/addMedicine", (req, res) => {
   const sql = "CALL insert_Data(?, ?, ?, ?, ?, ?, ?)";
 
   db.query(sql, [name, company, use, composition, symptoms, stock, admin_id],
-    (err, result) => {
+    (err) => {
       if (err) {
         console.log(err);
         return res.status(500).json({ message: "Error inserting medicine" });
@@ -54,6 +54,22 @@ app.post("/api/addMedicine", (req, res) => {
     }
   );
 });
+
+// app.post("/api/addMedicine", (req, res) => {
+//   const { name, company, use, composition, symptoms, stock, admin_id } = req.body;
+
+//   const sql = "CALL insert_Data(?, ?, ?, ?, ?, ?, ?)";
+
+//   db.query(sql, [name, company, use, composition, symptoms, stock, admin_id],
+//     (err, result) => {
+//       if (err) {
+//         console.log(err);
+//         return res.status(500).json({ message: "Error inserting medicine" });
+//       }
+//       res.json({ message: "Medicine inserted successfully!" });
+//     }
+//   );
+// });
 
 //fetch medicines;;;
 app.get("/api/medicines", (req, res) => {
@@ -85,7 +101,7 @@ app.post("/signup", async (req, res) => {
 
   db.query(sql, [name, email, hashedPassword, address, city, phone], (err) => {
     if (err) {
-      console.error("❌ Signup Error:", err);
+      console.error("Signup Error:", err);
       return res.status(500).json({ message: "Signup failed" });
     }
     res.json({ message: `${role} registered successfully!` });
@@ -161,13 +177,15 @@ app.get("/api/dashboard/medicines/admin/:adminId", (req, res) => {
       m.name AS medicine_name,
       m.usage_info AS use_info,
       GROUP_CONCAT(DISTINCT comp.ingredient ORDER BY comp.ingredient SEPARATOR ', ') AS composition,
-      c.company_name,
+      cm.company_name,
       am.stock_status AS stock,
-      m.image_path
+      GROUP_CONCAT(DISTINCT s.name ORDER BY s.name SEPARATOR ', ') AS symptoms
     FROM admin_medicines am
     JOIN medicines m ON am.medicine_id = m.medicine_id
-    JOIN company_master c ON m.company_id = c.company_id
+    JOIN company_master cm ON cm.company_id = m.company_id
     LEFT JOIN composition comp ON m.medicine_id = comp.medicine_id
+    LEFT JOIN symptoms_medicine sm ON m.medicine_id = sm.medicine_id
+    LEFT JOIN symptoms s ON sm.symptom_id = s.symptom_id
     WHERE am.admin_id = ?
     GROUP BY m.medicine_id;
   `;
@@ -180,6 +198,55 @@ app.get("/api/dashboard/medicines/admin/:adminId", (req, res) => {
     res.json(results);
   });
 });
+
+// app.get("/api/dashboard/medicines/admin/:adminId", (req, res) => {
+//   const adminId = req.params.adminId;
+
+//   const query = `
+
+//   SELECT 
+//   m.medicine_id,
+//   m.name AS medicine_name,
+//   m.usage_info AS use_info,
+//   GROUP_CONCAT(DISTINCT comp.ingredient ORDER BY comp.ingredient SEPARATOR ', ') AS composition,
+//   c.company_name,
+//   am.stock_status AS stock,
+//   m.image_path,
+//   GROUP_CONCAT(DISTINCT s.name ORDER BY s.name SEPARATOR ', ') AS symptoms
+// FROM admin_medicines am
+// JOIN medicines m ON am.medicine_id = m.medicine_id
+// JOIN company_master c ON m.company_id = c.company_id
+// LEFT JOIN composition comp ON m.medicine_id = comp.medicine_id
+// LEFT JOIN symptoms_medicine sm ON m.medicine_id = sm.medicine_id
+// LEFT JOIN symptoms s ON sm.symptom_id = s.symptom_id
+// WHERE am.admin_id = ?
+// GROUP BY m.medicine_id;
+//   `;
+
+  
+//   SELECT 
+//   m.medicine_id,
+//   m.name AS medicine_name,
+//   m.usage_info AS use_info,
+//   GROUP_CONCAT(DISTINCT comp.ingredient ORDER BY comp.ingredient SEPARATOR ', ') AS composition,
+//   c.company_name,
+//   am.stock_status AS stock,
+//   m.image_path
+// FROM admin_medicines am
+// JOIN medicines m ON am.medicine_id = m.medicine_id
+// JOIN company_master c ON m.company_id = c.company_id
+// LEFT JOIN composition comp ON m.medicine_id = comp.medicine_id
+// WHERE am.admin_id = ?
+// GROUP BY m.medicine_id;
+
+//   db.query(query, [adminId], (err, results) => {
+//     if (err) {
+//       console.error("Dashboard Medicine Error:", err);
+//       return res.status(500).json({ error: err.message });
+//     }
+//     res.json(results);
+//   });
+// });
 
 
 async function fetchMedicines() {
@@ -201,6 +268,7 @@ async function fetchMedicines() {
   }
 
   medicines = data.map(m => ({
+    symptoms: m.symptoms,
     name: m.medicine_name,
     use: m.use_info,
     stock: m.stock_status,
@@ -211,50 +279,128 @@ async function fetchMedicines() {
   renderMedicines(searchInput.value.toLowerCase());
 }
 
+app.put("/api/updateMedicine", (req, res) => {
+  const { medicine_id, name, company, use, composition, symptoms, stock } = req.body;
+
+  const sql = "CALL update_Data(?, ?, ?, ?, ?, ?, ?)";
+
+  db.query(sql, [medicine_id, name, company, use, composition, symptoms, stock],
+    (err) => {
+      if (err) {
+        console.log("Update Error:", err);
+        return res.status(500).json({ message: "Error updating medicine" });
+      }
+      res.json({ message: "Medicine updated successfully!" });
+    }
+  );
+});
 
 
+// app.put("/api/updateMedicine", (req, res) => {
+//   const { medicine_id, name, company, use, composition, symptoms, stock, admin_id } = req.body;
 
-// Start Server
-const PORT = 5000;
-app.listen(PORT, () => console.log(`🚀 Server running on port ${PORT}`));
+//   const sql = "CALL update_Data(?, ?, ?, ?, ?, ?, ?)";
 
-
-
+//   db.query(sql, [medicine_id, name, company, use, composition, symptoms, stock],
+//     (err, result) => {
+//       if (err) {
+//         console.log("Update Error:", err);
+//         return res.status(500).json({ message: "Error updating medicine" });
+//       }
+//       res.json({ message: "Medicine updated successfully!" });
+//     }
+//   );
+// });
 
 
 
 
 //search medicines;currently commented
-// app.get("/api/medicines/admin/:adminId", (req, res) => {
-//   const adminId = req.params.adminId;
+app.get("/api/medicines/admin/:adminId", (req, res) => {
+  const adminId = req.params.adminId;
 
-//   const query = `
-//     SELECT 
-//       m.medicine_id,
-//       m.name AS medicine_name,
-//       m.usage_info AS use_info,
-//       GROUP_CONCAT(DISTINCT comp.ingredient ORDER BY comp.ingredient SEPARATOR ', ') AS composition,
-//       c.company_name,
-//       am.stock_status AS stock,
-//       m.image_path
-//     FROM admin_medicines am
-//     JOIN medicines m ON am.medicine_id = m.medicine_id
-//     JOIN company_master c ON m.company_id = c.company_id
-//     LEFT JOIN composition comp ON m.medicine_id = comp.medicine_id
-//     WHERE am.admin_id = ?
-//     GROUP BY m.medicine_id;
-//   `;
+  const query = `
+  SELECT 
+    m.medicine_id,
+    m.name AS medicine_name,
+    m.usage_info AS use_info,
+    am.stock_status AS stock,
+    GROUP_CONCAT(DISTINCT comp.ingredient ORDER BY comp.ingredient SEPARATOR ', ') AS composition,
+    cm.company_name,
+    GROUP_CONCAT(DISTINCT s.name ORDER BY s.name SEPARATOR ', ') AS symptoms
+FROM medicines m
+JOIN admin_medicines am ON m.medicine_id = am.medicine_id
+JOIN company_master cm ON cm.company_id = m.company_id
+LEFT JOIN composition comp ON m.medicine_id = comp.medicine_id
+LEFT JOIN symptoms_medicine sm ON m.medicine_id = sm.medicine_id
+LEFT JOIN symptoms s ON sm.symptom_id = s.symptom_id
+WHERE am.admin_id = ?
+GROUP BY m.medicine_id;
 
-//   db.query(query, [adminId], (err, results) => {
-//     if (err) {
-//       console.log("🔴 SQL Error:", err);  // <---- ADD THIS
-//       return res.status(500).json({ error: err.message });
-//     }
-//     res.json(results);
-//   });
-// });
+  
+  `;
+
+  db.query(query, [adminId], (err, results) => {
+    if (err) {
+      console.log("🔴 SQL Error:", err);  // <---- ADD THIS
+      return res.status(500).json({ error: err.message });
+    }
+    res.json(results);
+  });
+});
 
 
+app.delete("/api/deleteMedicine/:medicine_id/:admin_id", (req, res) => {
+  const { medicine_id, admin_id } = req.params;
+
+  // FIRST delete from admin_medicines (mapping table)
+  const deleteAdminMed = `DELETE FROM admin_medicines WHERE admin_id = ? AND medicine_id = ?`;
+
+  db.query(deleteAdminMed, [admin_id, medicine_id], (err) => {
+    if (err) {
+      console.log(err);
+      return res.status(500).json({ message: "Error deleting admin-medicine mapping" });
+    }
+
+    // THEN delete the medicine from main medicines table
+    const deleteMedicine = `DELETE FROM medicines WHERE medicine_id = ?`;
+
+    db.query(deleteMedicine, [medicine_id], (err) => {
+      if (err) {
+        console.log(err);
+        return res.status(500).json({ message: "Error deleting medicine" });
+      }
+
+      res.json({ message: "Medicine deleted successfully!" });
+    });
+  });
+});
+
+
+
+// Start Server
+const PORT = 5000;
+app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
+
+
+
+
+
+
+// SELECT 
+// m.medicine_id,
+// m.name AS medicine_name,
+// m.usage_info AS use_info,
+// GROUP_CONCAT(DISTINCT comp.ingredient ORDER BY comp.ingredient SEPARATOR ', ') AS composition,
+// c.company_name,
+// am.stock_status AS stock,
+// m.image_path
+// FROM admin_medicines am
+// JOIN medicines m ON am.medicine_id = m.medicine_id
+// JOIN company_master c ON m.company_id = c.company_id
+// LEFT JOIN composition comp ON m.medicine_id = comp.medicine_id
+// WHERE am.admin_id = ?
+// GROUP BY m.medicine_id;
 
 
 // ✅ Get Medicines for Selected Admin
