@@ -7,7 +7,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>🌿 AyurTech Admin Dashboard</title>
+  <title> AyurTech Admin Dashboard</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
   <style>
     /* 🌈 Multi-Color Modern Styling */
     body {
@@ -38,6 +40,7 @@
       font-weight: 700;
       margin-bottom: 2rem;
       text-align: center;
+      
     }
 
     .sidebar ul {
@@ -243,7 +246,12 @@
   <div class="container">
     <!-- Sidebar -->
      <aside class="sidebar">
-      <h2 class="logo">🌿 AyurTech</h2>
+       
+      <h2 class="logo">
+      
+          <i class="fas fa-leaf logo-icon" style="color:green; font-size: 30px;" ></i>
+        
+         AyurTech</h2>
       <ul>
         <li class="active">📊 Dashboard</li>
         <li>💊 Medicines</li>
@@ -381,37 +389,6 @@
   renderMedicines(searchInput.value.toLowerCase());
 }
 
-// async function fetchMedicines() {
-//   const adminId = localStorage.getItem("adminId");
-
-//   if (!adminId) {
-//     alert("Admin ID missing. Login again.");
-//     window.location.href = "login.html";
-//     return;
-//   }
-
-//   const response = await fetch(`http://localhost:5000/api/dashboard/medicines/admin/${adminId}`);
-//   const data = await response.json();
-
-//   if (!Array.isArray(data)) {
-//     console.error("Backend error:", data);
-//     alert("Failed to load medicines");
-//     return;
-//   }
-
-//   medicines = data.map(m => ({
-//     symptoms: m.symptoms,
-//     id: m.medicine_id, //new change
-//     name: m.medicine_name,
-//     use: m.use_info,
-//     stock: m.stock,
-//     composition: m.composition,
-//     company: m.company_name
-//   }));
-
-//   renderMedicines(searchInput.value.toLowerCase());
-// }
-
 //new code
 form.addEventListener("submit", async (e) => {
   e.preventDefault();
@@ -457,37 +434,6 @@ form.addEventListener("submit", async (e) => {
 });
 
 
-//     form.addEventListener("submit", async (e) => {
-//       e.preventDefault();
-
-//    const data = {
-//   name: document.getElementById("name").value,
-//   symptoms: document.getElementById("syname").value,
-//   use: document.getElementById("use").value,
-//   stock: document.getElementById("stock").value,
-//   composition: document.getElementById("composition").value,
-//   company: document.getElementById("company").value,
-//   admin_id: localStorage.getItem("adminId")
-//  // or get from login
-// };
-
-// try {
-//   const response = await fetch("http://localhost:5000/api/addMedicine", {
-//     method: "POST",
-//     headers: { "Content-Type": "application/json" },
-//     body: JSON.stringify(data)
-//   });
-
-//   const result = await response.json();
-//   alert(result.message);
-
-//   modal.style.display = "none";
-//   fetchMedicines(); // reload table
-// } catch (error) {
-//   alert("Failed to insert medicine");
-// }
-// });
-
 window.onload = fetchMedicines;
 
 
@@ -515,38 +461,6 @@ function editMedicine(index) {
   document.getElementById("modalTitle").textContent = "Edit Medicine";
   modal.style.display = "flex";
 }
-
-
-// function editMedicine(index) {
-//   const m = medicines[index];
-
-//   document.getElementById("modalTitle").innerText = "Edit Medicine";
-//   document.getElementById("medicineId").value = m.medicine_id;  // FIXED
-//   document.getElementById("name").value = m.name;
-//   // document.getElementById("syname").value = m.symptoms;
-//   document.getElementById("syname").value = m.symptoms || "";
-//   document.getElementById("use").value = m.use;
-//   document.getElementById("stock").value = m.stock;
-//   document.getElementById("composition").value = m.composition;
-//   document.getElementById("company").value = m.company;
-
-//   openModal();
-// }
-
-
-    // function editMedicine(i) {
-    //   const m = medicines[i];
-
-    //   document.getElementById("editIndex").value = i;
-    //   document.getElementById("medicineId").value = m.id;///new
-    //   document.getElementById("name").value = m.name;
-    //   document.getElementById("use").value = m.use;
-    //   document.getElementById("stock").value = m.stock;
-    //   document.getElementById("composition").value = m.composition;
-    //   document.getElementById("company").value = m.company;
-    //   document.getElementById("modalTitle").textContent = "Edit Medicine";
-    //   modal.style.display = "flex";
-    // }
 
     async function deleteMedicine(i) {
   const adminId = localStorage.getItem("adminId");
@@ -589,95 +503,3 @@ function editMedicine(index) {
 
 
 
-
-<!-- 
-/  <button class="action-btn delete" onclick="deleteMedicine(${i})">🗑️</button>
-
-    //new 3 code 
-//     async function fetchMedicines() {
-//   const adminId = localStorage.getItem("adminId");
-
-//   if (!adminId) {
-//     alert("Admin ID missing. Login again.");
-//     window.location.href = "login.html";
-//     return;
-//   }
-
-//   const response = await fetch(`http://localhost:5000/api/dashboard/medicines/admin/${adminId}`);
-//   const data = await response.json();
-
-//   if (!Array.isArray(data)) {
-//     console.error("Backend error:", data);
-//     alert("Failed to load medicines");
-//     return;
-//   }
-
-//   medicines = data.map(m => ({
-//     name: m.medicine_name,
-//     use: m.use_info,
-//     stock: m.stock,
-//     composition: m.composition,
-//     company: m.company_name
-//   }));
-
-//   renderMedicines(searchInput.value.toLowerCase());
-// }
-
-//new new code 
-// ⭐ FINAL WORKING FETCH FUNCTION (paste here)
-
-
- -->
-
-
-
-<!--  
-// async function fetchMedicines() {
-  //   const adminId = localStorage.getItem("adminId");
-  
-  //   if (!adminId) {
-  //     alert("Admin ID missing. Login again.");
-  //     window.location.href = "login.html";
-  //     return;
-  //   }
-  
-  //   const response = await fetch(`http://localhost:5000/api/dashboard/medicines/admin/${adminId}`);
-  //   const data = await response.json();
-  
-  //   medicines = data.map(m => ({
-  //     name: m.medicine_name,
-  //     use: m.use_info,
-  //     stock: m.stock,
-  //     composition: m.composition,
-  //     company: m.company_name
-  //   }));
-  
-  //   renderMedicines(searchInput.value.toLowerCase());
-  // }
-  
-  
-      //new code 
-  //     async function fetchMedicines() {
-  // const response = await fetch("http://localhost:5000/api/medicines");
-  // const data = await response.json();
-  // medicines = data;
-  // renderMedicines(searchInput.value.toLowerCase());
-  // }
-  //-------this also -->
-
- <!-- old code 
-     form.addEventListener("submit", (e) => {
-//       e.preventDefault();
-//       const newMed = {
-//         name: document.getElementById("name").value,
-//         use: document.getElementById("use").value,
-//         stock: document.getElementById("stock").value,
-//         composition: document.getElementById("composition").value,
-//         company: document.getElementById("company").value,
-//       };
-//       const index = document.getElementById("editIndex").value;
-//       if (index === "") medicines.push(newMed);
-//       else medicines[index] = newMed;
-//       modal.style.display = "none";
-//       renderMedicines(searchInput.value.toLowerCase());
-//     }); -->
